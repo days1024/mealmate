@@ -1,98 +1,96 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { ScrollView, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { styles } from '../styles/homeStyles';
 
 export default function HomeScreen() {
+  const router = useRouter();
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+    <SafeAreaView style={styles.container}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.logo}>MealMate</Text>
+            <Text style={styles.subtitle}>
+              毎日の食事を、もっとスマートに。
+            </Text>
+          </View>
+          <Text style={styles.headerIcon}>🍃</Text>
+        </View>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        <View style={styles.welcome}>
+          <Text style={styles.welcomeTitle}>
+            今日の食事、どうする？
+          </Text>
+          <Text style={styles.welcomeText}>
+            冷蔵庫の食材から、AIがぴったりの献立を提案します。
+          </Text>
+        </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <Text style={styles.sectionTitle}>今日の献立</Text>
+
+        <View style={styles.mealCard}>
+          <Text style={styles.mealEmoji}>🍚</Text>
+          <View>
+            <Text style={styles.mealType}>LUNCH</Text>
+            <Text style={styles.mealName}>昼食の献立</Text>
+            <Text style={styles.mealDescription}>
+              まだ献立がありません
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.mealCard}>
+          <Text style={styles.mealEmoji}>🍽️</Text>
+          <View>
+            <Text style={styles.mealType}>DINNER</Text>
+            <Text style={styles.mealName}>夕食の献立</Text>
+            <Text style={styles.mealDescription}>
+              AIに献立を考えてもらおう
+            </Text>
+          </View>
+        </View>
+
+        <Pressable style={styles.aiButton}>
+          <Text style={styles.aiButtonTitle}>
+            ✨ AIで献立を作成
+          </Text>
+          <Text style={styles.aiButtonText}>
+            冷蔵庫の食材から献立を提案
+          </Text>
+        </Pressable>
+
+        <Text style={styles.sectionTitle}>便利な機能</Text>
+
+        <View style={styles.menuContainer}>
+          <Pressable
+            style={styles.menuCard}
+            onPress={() => router.push('/ingredients')}
+          >
+            <Text style={styles.menuEmoji}>🥕</Text>
+            <Text style={styles.menuTitle}>食材管理</Text>
+            <Text style={styles.menuDescription}>
+              冷蔵庫の中身を管理
+            </Text>
+          </Pressable>
+
+          <View style={styles.menuCard}>
+            <Text style={styles.menuEmoji}>🛒</Text>
+            <Text style={styles.menuTitle}>買い物リスト</Text>
+            <Text style={styles.menuDescription}>
+              必要な食材をチェック
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>
+            MealMate · Your smart meal partner
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
